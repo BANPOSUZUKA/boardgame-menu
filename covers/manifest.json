@@ -1012,11 +1012,16 @@
   "bgg": "2026-11-25 브라우저로 조회"
  },
  "엔데버딥씨(확.포)": {
+  "bgg": "2026-12-14 09:07",
   "name": "엔데버 딥씨 (확.포)",
-  "bgg": "",
-  "status": "실패",
-  "reason": "표지 원본 URL 없음",
-  "checked": "2026-12-08 01:08"
+  "file": "cdedb1263750.webp",
+  "source": "https://redgoblin.ro/cdn/shop/files/NewProject_92_ac66867d-854f-4c46-8de4-3b6ffbfc7eff_1200x1200.jpg?v=1746722661",
+  "origin": "sheet",
+  "size": [
+   480,
+   480
+  ],
+  "saved": "2026-12-14 09:07"
  },
  "오딘": {
   "bgg": "2026-11-26 10:32",
