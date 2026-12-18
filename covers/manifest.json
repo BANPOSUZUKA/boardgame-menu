@@ -227,6 +227,30 @@
   "saved": "2026-11-25 17:16",
   "bgg": "2026-11-25 브라우저로 조회"
  },
+ "도미니언2018개정판": {
+  "bgg": "2026-12-18 15:28",
+  "name": "도미니언 2018 개정판",
+  "file": "75c166e3721f.webp",
+  "source": "https://cf.geekdo-images.com/4dmyKfqQm_uxA1-chh4JeQ__original/img/5UxDHPldIiCb0uovIwzngR-jx5M=/0x0/filters:format(jpeg)/pic3187001.jpg",
+  "origin": "bgg",
+  "size": [
+   480,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
+ },
+ "도코종": {
+  "bgg": "2026-12-18 15:28",
+  "name": "도코종",
+  "file": "0d9e73ad4a1e.webp",
+  "source": "https://cf.geekdo-images.com/1UcX8v-QSa-forq5Jh9Zaw__original/img/T4DiQ3WSP6g_3FsdYRBGzK87-Vg=/0x0/filters:format(png)/pic6003561.png",
+  "origin": "bgg",
+  "size": [
+   274,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
+ },
  "듄:임페리움봉기-혈통(확.포)": {
   "name": "듄: 임페리움 봉기 - 혈통 (확.포)",
   "file": "3e6544b37ed9.webp",
@@ -623,6 +647,25 @@
   "saved": "2026-11-25 17:16",
   "bgg": "2026-11-25 브라우저로 조회"
  },
+ "뱀파이어퀸신버전": {
+  "name": "뱀파이어퀸 신버전",
+  "bgg": "2026-12-18 15:28 BGG에서 못 찾음",
+  "status": "실패",
+  "reason": "표지 원본 URL 없음",
+  "checked": "2026-12-18 15:28"
+ },
+ "뱅!주사위게임": {
+  "bgg": "2026-12-18 15:28",
+  "name": "뱅! 주사위게임",
+  "file": "daf5f09edf81.webp",
+  "source": "https://cf.geekdo-images.com/BLTFau1Ue-gjX6geQdYrjQ__original/img/3CcRDvDttHpWLP6wc_jZHufTfl4=/0x0/filters:format(jpeg)/pic2909713.jpg",
+  "origin": "bgg",
+  "size": [
+   342,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
+ },
  "버건디의성": {
   "bgg": "2026-11-26 12:01",
   "name": "버건디의 성",
@@ -634,6 +677,20 @@
    480
   ],
   "saved": "2026-11-26 12:01"
+ },
+ "버팔로체스": {
+  "name": "버팔로체스",
+  "bgg": "2026-12-18 15:28 BGG에서 못 찾음",
+  "status": "실패",
+  "reason": "표지 원본 URL 없음",
+  "checked": "2026-12-18 15:28"
+ },
+ "베가스로얄": {
+  "name": "베가스 로얄",
+  "bgg": "2026-12-18 15:28 BGG에서 못 찾음",
+  "status": "실패",
+  "reason": "표지 원본 URL 없음",
+  "checked": "2026-12-18 15:28"
  },
  "보츠와나": {
   "bgg": "2026-11-26 10:32",
@@ -695,6 +752,18 @@
   ],
   "saved": "2026-11-26 10:45"
  },
+ "샤크": {
+  "bgg": "2026-12-18 15:28",
+  "name": "샤크",
+  "file": "0c89a5eed20d.webp",
+  "source": "https://cf.geekdo-images.com/wU-CelFCsMaOrhWwAiny0g__original/img/gjJVZP30YNCeFmPxxpZyTkBS85g=/0x0/filters:format(jpeg)/pic6985693.jpg",
+  "origin": "bgg",
+  "size": [
+   480,
+   475
+  ],
+  "saved": "2026-12-18 15:28"
+ },
  "서퍼사우루스맥스": {
   "name": "서퍼사우루스 맥스",
   "file": "c59c352beba5.webp",
@@ -706,6 +775,18 @@
   ],
   "saved": "2026-11-25 17:13",
   "bgg": "2026-11-25 브라우저로 조회"
+ },
+ "석기시대(확.포)": {
+  "bgg": "2026-12-18 15:28",
+  "name": "석기시대 (확.포)",
+  "file": "3d2925a247c0.webp",
+  "source": "https://cf.geekdo-images.com/elmZegVZ6gp4_5izUgxGQQ__original/img/cR92Dm6yQ3Lgxt1yR81zUb0ooqQ=/0x0/filters:format(jpeg)/pic1632539.jpg",
+  "origin": "bgg",
+  "size": [
+   340,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "선인장게임": {
   "bgg": "2026-11-26 10:42",
@@ -778,6 +859,18 @@
   ],
   "saved": "2026-11-25 17:16",
   "bgg": "2026-11-25 브라우저로 조회"
+ },
+ "스카우트": {
+  "bgg": "2026-12-18 15:28",
+  "name": "스카우트",
+  "file": "cef9fc6dcb2a.webp",
+  "source": "https://cf.geekdo-images.com/cf0xxkevbwTGF3VUZymKjg__original/img/vkElrRCPJxy7Q3TH9olpq20egA4=/0x0/filters:format(png)/pic6398727.png",
+  "origin": "bgg",
+  "size": [
+   273,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "스카이팀(확.포)": {
   "name": "스카이 팀 (확.포)",
@@ -866,6 +959,18 @@
  "스트라이크": {
   "bgg": "",
   "name": "스트라이크"
+ },
+ "아를의평원": {
+  "bgg": "2026-12-18 15:28",
+  "name": "아를의 평원",
+  "file": "3524b7223f56.webp",
+  "source": "https://cf.geekdo-images.com/L--XfKGS3qeNB-WHxtIb6w__original/img/v8pBSuEuKJV1BazeZw7-KaUj6xs=/0x0/filters:format(jpeg)/pic7596600.jpg",
+  "origin": "bgg",
+  "size": [
+   349,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "아미타스의건축가들": {
   "bgg": "2026-11-26 10:42",
@@ -963,6 +1068,18 @@
   "saved": "2026-11-25 17:13",
   "bgg": "2026-11-25 브라우저로 조회"
  },
+ "야채주식": {
+  "bgg": "2026-12-18 15:28",
+  "name": "야채주식",
+  "file": "7cdeafb74ef9.webp",
+  "source": "https://cf.geekdo-images.com/EekcSlWY5dqasbMMm12aPg__original/img/tN-wfCkwUJg2wMbfXu5ezIDRiU0=/0x0/filters:format(jpeg)/pic8172467.jpg",
+  "origin": "bgg",
+  "size": [
+   337,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
+ },
  "어스(확.포)": {
   "name": "어스 (확.포)",
   "file": "67da402a253a.webp",
@@ -974,6 +1091,13 @@
   ],
   "saved": "2026-11-25 17:30",
   "bgg": "2026-11-25 브라우저로 조회"
+ },
+ "언매치드위쳐": {
+  "name": "언매치드 위쳐",
+  "bgg": "2026-12-18 15:28 BGG에서 못 찾음",
+  "status": "실패",
+  "reason": "표지 원본 URL 없음",
+  "checked": "2026-12-18 15:28"
  },
  "에이스오브스페이드": {
   "bgg": "2026-11-26 10:32",
@@ -1203,6 +1327,25 @@
   "saved": "2026-11-25 17:13",
   "bgg": "2026-11-25 브라우저로 조회"
  },
+ "월면탐험": {
+  "bgg": "2026-12-18 15:28",
+  "name": "월면탐험",
+  "file": "e383db87dff6.webp",
+  "source": "https://cf.geekdo-images.com/NkIgyVpeeoKW7i1t5M6YlA__original/img/QiAiU7wzVdokq2zcXdPhgKCqHGY=/0x0/filters:format(png)/pic6388850.png",
+  "origin": "bgg",
+  "size": [
+   480,
+   412
+  ],
+  "saved": "2026-12-18 15:28"
+ },
+ "웰컵투더문": {
+  "name": "웰컵투더문",
+  "bgg": "2026-12-18 15:28 BGG에서 못 찾음",
+  "status": "실패",
+  "reason": "표지 원본 URL 없음",
+  "checked": "2026-12-18 15:28"
+ },
  "위너스서클": {
   "bgg": "2026-11-26 09:58",
   "name": "위너스 서클",
@@ -1238,6 +1381,18 @@
   ],
   "saved": "2026-11-25 17:13",
   "bgg": "2026-11-25 브라우저로 조회"
+ },
+ "인사이드잡": {
+  "bgg": "2026-12-18 15:28",
+  "name": "인사이드 잡",
+  "file": "c5b590ec72b8.webp",
+  "source": "https://cf.geekdo-images.com/Kimz03Spg3dB96_O-xbcPg__original/img/306hB7Q2HkcGe1DTiqKOnVNU03Q=/0x0/filters:format(png)/pic7233520.png",
+  "origin": "bgg",
+  "size": [
+   346,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "인필트레이터": {
   "name": "인필트레이터",
@@ -1335,6 +1490,42 @@
   "saved": "2026-11-25 17:30",
   "bgg": "2026-11-25 브라우저로 조회"
  },
+ "진라면보드게임": {
+  "bgg": "2026-12-18 15:28",
+  "name": "진라면 보드게임",
+  "file": "f34f6a71cb7c.webp",
+  "source": "https://cf.geekdo-images.com/VcNGkCLqw-_gOpj37JyIdA__original/img/_OW_1zEjtkUTLqGEaTQDMj_DMa8=/0x0/filters:format(jpeg)/pic4417936.jpg",
+  "origin": "bgg",
+  "size": [
+   480,
+   340
+  ],
+  "saved": "2026-12-18 15:28"
+ },
+ "찐데신": {
+  "bgg": "2026-12-18 15:28",
+  "name": "찐데신",
+  "file": "e473d9e46b71.webp",
+  "source": "https://cf.geekdo-images.com/6_G1ZCW1y56E4tjcUgz_5A__original/img/gSUzK3gFy-qpJ44Mar6Te3P3YME=/0x0/filters:format(png)/pic6800380.png",
+  "origin": "bgg",
+  "size": [
+   480,
+   236
+  ],
+  "saved": "2026-12-18 15:28"
+ },
+ "차가운그녀가눈을뜨기전에": {
+  "bgg": "2026-12-18 15:28",
+  "name": "차가운 그녀가 눈을 뜨기 전에",
+  "file": "4f22d2bbf095.webp",
+  "source": "https://cf.geekdo-images.com/h8BzsCAMT4J1iaby539E9A__original/img/BPuEN6GFlOeUfHRf5bZjAelF0AU=/0x0/filters:format(jpeg)/pic5835749.jpg",
+  "origin": "bgg",
+  "size": [
+   480,
+   346
+  ],
+  "saved": "2026-12-18 15:28"
+ },
  "카르디아": {
   "name": "카르디아",
   "file": "60015ce3b497.webp",
@@ -1358,6 +1549,18 @@
    480
   ],
   "saved": "2026-11-26 10:32"
+ },
+ "카방가": {
+  "bgg": "2026-12-18 15:28",
+  "name": "카방가",
+  "file": "e28038b62e1c.webp",
+  "source": "https://cf.geekdo-images.com/VcJoARgl8fsII9l3DI2vrw__original/img/r29HqXJxR_oUcXogWQ_rOYShUgg=/0x0/filters:format(jpeg)/pic9785954.jpg",
+  "origin": "bgg",
+  "size": [
+   373,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "칸반ev": {
   "name": "칸반ev",
@@ -1497,6 +1700,18 @@
   "status": "실패",
   "reason": "표지 원본 URL 없음",
   "checked": "2026-11-26 10:32"
+ },
+ "테라미스티카빅박스": {
+  "bgg": "2026-12-18 15:28",
+  "name": "테라 미스티카 빅박스",
+  "file": "c1cb3c5ad044.webp",
+  "source": "https://cf.geekdo-images.com/Z8rcHS0b2wA3to0xDYimZQ__original/img/qiv3flvY1uJX9m0CDBh0RVKor-k=/0x0/filters:format(jpeg)/pic2602334.jpg",
+  "origin": "bgg",
+  "size": [
+   341,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "토네이도스플래시": {
   "name": "토네이도 스플래시",
@@ -1725,6 +1940,18 @@
    375
   ],
   "saved": "2026-11-26 09:41"
+ },
+ "플립7": {
+  "bgg": "2026-12-18 15:28",
+  "name": "플립7",
+  "file": "5447b878eba3.webp",
+  "source": "https://cf.geekdo-images.com/YrQxEB9Ef0kQorRApzG5vQ__original/img/hK6k-x_GYfooemrkkRuF0bTvKxE=/0x0/filters:format(jpeg)/pic8780246.jpg",
+  "origin": "bgg",
+  "size": [
+   378,
+   480
+  ],
+  "saved": "2026-12-18 15:28"
  },
  "피나콜라다이스": {
   "bgg": "2026-11-26 10:32",
