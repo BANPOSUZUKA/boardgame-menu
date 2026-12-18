@@ -1,7 +1,6 @@
-// 데이터 창구: 비공개 구매 기록 + 메뉴판 시트를 읽어 방문객용 칸만 JSON으로 넘긴다.
+// 데이터 창구: '우리집 보드게임' 시트(전체 게임·표지 관리 탭)를 읽어 방문객용 칸만 JSON으로 넘긴다.
 // 화면은 GitHub Pages(SITE_URL)에 있고, 이 웹앱 주소는 같은 화면을 iframe으로 보여 준다.
-// MENU_ID, PURCHASE_ID, ADMIN_SECRET은 Secret.js에 있다(공개 저장소 제외).
-const PURCHASE_TABS = ['웨이트 2.5이상', '1시간 언더'];
+// MENU_ID, ADMIN_SECRET은 Secret.js에 있다(공개 저장소 제외).
 const SITE_URL = 'https://banposuzuka.github.io/boardgame-menu/';
 const WRITABLE = ['전체 게임', '표지 관리'];
 
@@ -61,54 +60,18 @@ function fillBlanks_(ss, op) {
 
 function getGames() {
   const menu = SpreadsheetApp.openById(MENU_ID);
-  const purchases = SpreadsheetApp.openById(PURCHASE_ID);
-  // 판매가가 비어 있는 기록이 하나라도 있으면 보유 중(재구매 포함). 판매가만 있는 게임은 판매로 본다.
+  // '전체 게임'의 상태 칸이 '보유'인 게임만 보여 준다. 판매·확인 필요는 뺀다.
+  const rows = read_(menu, '전체 게임');
+  const headers = rows[0].map(v => String(v).trim());
+  const nameCol = headers.indexOf('게임'), stateCol = headers.indexOf('상태');
+  if (nameCol < 0 || stateCol < 0) throw new Error("'전체 게임' 헤더 확인 필요: 게임·상태");
   const owned = new Map();
-  for (const tab of PURCHASE_TABS) {
-    const rows = read_(purchases, tab);
-    const headers = rows[0].map(v => String(v).trim());
-    const nameCol = headers.indexOf('게임');
-    const soldCol = headers.findIndex(v => v.indexOf('판매가') === 0);
-    if (nameCol < 0 || soldCol < 0) throw new Error('구매 기록 헤더 확인 필요: ' + tab);
-    for (const row of rows.slice(1)) {
-      const name = String(row[nameCol] || '').trim();
-      if (!name) continue;
-      const sale = String(row[soldCol] || '').trim();
-      if ((sale === '' || sale === '-' || sale === '—') && !owned.has(key_(name))) owned.set(key_(name), name);
-    }
-    // '제외게임' 칸: 본전 계산에서만 뺀 보유 게임. 위에서부터 빈 칸이 나올 때까지 읽는다(아래쪽에 합계 이름표가 있음).
-    const exCol = headers.indexOf('제외게임');
-    for (let i = 1; exCol >= 0 && i < rows.length; i++) {
-      const name = String(rows[i][exCol] || '').trim();
-      if (!name || /^(총 |본전)/.test(name)) break;
-      if (!owned.has(key_(name))) owned.set(key_(name), name);
-    }
+  for (const row of rows.slice(1)) {
+    const name = String(row[nameCol] || '').trim();
+    if (name && String(row[stateCol]).trim() === '보유' && !owned.has(key_(name))) owned.set(key_(name), name);
   }
-  const menuMap = table_(read_(menu, '전체 게임'));
+  const menuMap = table_(rows);
   const coverMap = table_(read_(menu, '표지 관리'));
-  // '다른 이름' 칸(쉼표로 구분)에 적힌 표기는 같은 게임으로 묶는다. 예: 파티사우르스20s = 파티사우루스 20s
-  const alias = new Map();
-  for (const [k, m] of menuMap) for (const a of String(m['다른 이름'] || '').split(',')) if (key_(a)) alias.set(key_(a), k);
-  // 함께 보여 줄 다른 사람의 보유 목록(맨 앞 탭, A열 번호·B열 게임명). 공유가 끊기면 그 목록만 빠진다.
-  for (const id of EXTRA_LIST_IDS) {
-    try {
-      const range = SpreadsheetApp.openById(id).getSheets()[0].getDataRange();
-      const rows = range.getDisplayValues(), bgs = range.getBackgrounds(), fonts = range.getFontColors();
-      // 게임명 칸의 배경이나 글씨가 빨간 계열이면 판매한 게임으로 본다.
-      const names = rows.map((r, i) => /^\d+$/.test(String(r[0]).trim()) && String(r[1] || '').trim() && !isRed_(bgs[i][1]) && !isRed_(fonts[i][1]) ? String(r[1]).trim() : '').filter(Boolean);
-      const listed = new Set(names.map(key_));
-      for (const name of names) {
-        // 확장 줄은 본판이 목록에 있으면 뺀다(메뉴판은 확장을 따로 세지 않음). 예: '세븐원더스 듀얼: 아고라 (확장)'
-        const base = /\(확장\)\s*$/.test(name) ? name.replace(/\s*\(확장\)\s*$/, '').split(':')[0] : '';
-        if (base && (listed.has(key_(base)) || owned.has(key_(base)))) continue;
-        if (!owned.has(key_(name))) owned.set(key_(name), name);
-      }
-    } catch (err) { console.warn('보유 목록 읽기 실패', id, err); }
-  }
-  for (const [k, name] of [...owned]) {
-    const to = alias.get(k);
-    if (to && to !== k) { owned.delete(k); if (!owned.has(to)) owned.set(to, name); }
-  }
   const games = [];
   for (const [key, purchaseName] of owned) {
     const m = menuMap.get(key) || {};
@@ -152,13 +115,6 @@ function read_(ss, title) {
   const tab = ss.getSheetByName(title);
   if (!tab) throw new Error('시트를 찾을 수 없습니다: ' + title);
   return tab.getRange(1, 1, Math.max(1, tab.getLastRow()), Math.max(1, tab.getLastColumn())).getDisplayValues();
-}
-// '#ead1dc'(연한 빨강 배경)·'#ff0000'(빨간 글씨) 등: 빨강이 초록·파랑보다 뚜렷이 큰 색. 회색·하늘색은 아님.
-function isRed_(hex) {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
-  if (!m) return false;
-  const [r, g, b] = [m[1], m[2], m[3]].map(h => parseInt(h, 16));
-  return r - g >= 20 && r - b >= 12;
 }
 function key_(name) { return String(name || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
 function json_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
