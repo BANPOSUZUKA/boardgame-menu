@@ -33,4 +33,6 @@
 - 게임 추가, 플레이 +1, 슬리브 씌움 처리(재고 차감), 판매 처리, 점검을 한 화면에서 해요. 저장은 '우리집 보드게임' 시트 그대로예요.
 - 시트에 묶인 Apps Script 웹앱이고, 배포한 본인 구글 계정으로만 열려요(`access: MYSELF`). 시트 ID나 비밀값이 코드에 없어요.
 - 슬리브는 보드라이프에서 이름으로 찾아 판본을 골라 넣어요. 이렇게 넣은 줄은 장수가 회색 기울임이고 사이즈 칸 메모에 출처가 남아요.
-- 올리기: `cd apps-script-admin; clasp push -f; clasp deploy` (처음 한 번은 `clasp login`, `clasp create --type sheets --parentId <시트 ID> --title "보드게임 관리"`)
+- 주소(본인 계정으로만 열림): https://script.google.com/macros/s/AKfycbxpT7W5iI-JttZf2DZ2pTA7Lxpc6poU_iPl38zu9HAaHFITPH00RzaaP2eGJtzuh5vz0A/exec
+- 고친 뒤 올리기: `cd apps-script-admin; clasp push -f; clasp update-deployment AKfycbxpT7W5iI-JttZf2DZ2pTA7Lxpc6poU_iPl38zu9HAaHFITPH00RzaaP2eGJtzuh5vz0A`
+- 다른 PC에서 처음이면 `npm i -g @google/clasp`, `clasp login`, 그리고 `.clasp.json`(저장소에 없음)을 `clasp clone <스크립트 ID>`로 받아요. `clasp create --type sheets`는 새 시트를 만들어 버리니 쓰지 않아요.
