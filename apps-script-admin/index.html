@@ -33,34 +33,46 @@ li .grow{flex:1;min-width:0}
 #msg{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:auto;padding:12px 14px;border-radius:10px;background:var(--ink);color:#fff;display:none;z-index:3}
 #msg.err{background:var(--bad)}
 .empty{color:var(--muted);padding:8px 0}
+.hint{color:var(--muted);font-size:13px;margin:10px 2px 0}
+label.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin:12px 0 0}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:12px;background:#eef1ea;color:var(--ink)}
+.tag.no{background:#f6e3df;color:var(--bad)}.tag.yes{background:#dfeee6;color:var(--ok)}
+#msg{align-items:center;gap:10px}#msg span{flex:1}
+#undo{padding:7px 12px;border:1px solid #fff;border-radius:8px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.cv{width:48px;height:48px;flex:none;border-radius:8px;object-fit:cover;background:#eef1ea;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+.cv.big{width:72px;height:72px}
+.pick li{cursor:pointer}.pick li:hover{background:#f7f8f4}
+li.head{font-weight:700;font-size:16px}
 </style>
 </head>
 <body><main>
 <h1>보드게임 관리</h1>
 <nav role="tablist">
   <button data-tab="add" aria-selected="true">게임 추가</button>
-  <button data-tab="play">플레이</button>
+  <button data-tab="play">플레이 기록</button>
   <button data-tab="sleeve">슬리브</button>
   <button data-tab="sell">판매</button>
-  <button data-tab="check">점검</button>
+  <button data-tab="check">확인할 것</button>
 </nav>
 
 <section id="add" class="on">
+  <p class="hint">새로 산 게임을 적어요. 보유 목록과 플레이 목록에 같이 들어가요.</p>
   <div class="card">
     <label for="aName">게임 이름</label><input id="aName" autocomplete="off">
     <div class="row">
-      <div><label for="aPrice">구매가 (원)</label><input id="aPrice" inputmode="numeric"></div>
-      <div><label for="aMemo">메모 (산 곳 등)</label><input id="aMemo" autocomplete="off"></div>
+      <div><label for="aPrice">산 가격 (원)</label><input id="aPrice" inputmode="numeric"></div>
+      <div><label for="aMemo">메모 (어디서 샀는지 등)</label><input id="aMemo" autocomplete="off"></div>
     </div>
     <div class="row">
-      <div><label for="aTab">플레이 탭</label><select id="aTab"><option value="heavy">웨이트 2.5이상</option><option value="light">1시간 언더</option><option value="">넣지 않음</option></select></div>
-      <div><label for="aPlace">위치</label><input id="aPlace" list="places" autocomplete="off"><datalist id="places"></datalist></div>
+      <div><label for="aTab">어느 목록에 넣을까요</label><select id="aTab"><option value="heavy">웨이트 2.5 이상</option><option value="light">1시간 언더</option><option value="">플레이 목록엔 안 넣기</option></select></div>
+      <div><label for="aPlace">어디에 두나요</label><input id="aPlace" list="places" autocomplete="off"><datalist id="places"></datalist></div>
     </div>
-    <button class="btn" id="aGo">추가</button>
+    <button class="btn" id="aGo">게임 추가하기</button>
   </div>
 </section>
 
 <section id="play">
+  <p class="hint">게임을 한 판 했으면 그 게임의 버튼을 눌러요. 횟수가 1 오르고 날짜가 오늘로 바뀌어요. 잘못 누르면 아래에 뜨는 '되돌리기'를 누르면 돼요.</p>
   <div class="card">
     <input id="pFind" placeholder="게임 이름으로 찾기" autocomplete="off">
     <ul id="pList"></ul>
@@ -68,47 +80,68 @@ li .grow{flex:1;min-width:0}
 </section>
 
 <section id="sleeve">
+  <p class="hint">게임을 고르면 그 게임 카드에 슬리브를 씌웠는지 보여 줘요. 새로 씌웠으면 여기서 적어요.</p>
   <div class="card">
-    <label for="sGame">게임</label><input id="sGame" list="owned" autocomplete="off" placeholder="게임 이름"><datalist id="owned"></datalist>
+    <label for="sGame">게임 이름</label><input id="sGame" list="owned" autocomplete="off" placeholder="게임 이름을 적거나 골라요"><datalist id="owned"></datalist>
+    <ul id="sPick" class="pick"></ul>
     <ul id="sRows"></ul>
     <div id="sMark" hidden>
-      <div class="row">
-        <div><label for="sType">씌운 종류</label><select id="sType"></select></div>
-        <div><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="sDeduct" checked>재고에서 빼기</label></div>
-      </div>
-      <button class="btn" id="sGo">고른 줄 씌움 처리</button>
+      <h2 style="margin-top:14px">슬리브를 씌웠어요</h2>
+      <p class="small">위에서 씌운 카드에 체크하고, 어떤 슬리브인지 골라요.</p>
+      <label for="sType">어떤 슬리브로 씌웠나요</label><select id="sType"></select>
+      <label class="check"><input type="checkbox" id="sDeduct" checked>집에 있는 슬리브 수에서 빼기</label>
+      <button class="btn" id="sGo">씌웠다고 적기</button>
     </div>
   </div>
-  <div class="card">
-    <h2>슬리브 줄 넣기</h2>
-    <button class="btn sub" id="sFind" style="margin-top:0">보드라이프에서 찾기</button>
+  <div class="card" id="sAddBox" hidden>
+    <h2>카드 크기와 장수 적기</h2>
+    <p class="small">이 게임 카드가 몇 mm에 몇 장인지 적어 두는 곳이에요.</p>
+    <button class="btn sub" id="sFind">인터넷에서 찾아보기 (보드라이프)</button>
     <ul id="sFound"></ul>
     <div class="row">
-      <div><label for="sSize">사이즈 (예: 63 × 88)</label><input id="sSize" autocomplete="off"></div>
+      <div><label for="sSize">카드 크기 (예: 63 × 88)</label><input id="sSize" autocomplete="off"></div>
       <div><label for="sQty">장수</label><input id="sQty" inputmode="numeric"></div>
     </div>
-    <button class="btn sub" id="sAdd">직접 넣기</button>
-    <button class="btn sub" id="sNone">카드 없는 게임으로 넣기</button>
+    <button class="btn sub" id="sAdd">직접 적어 넣기</button>
+    <button class="btn sub" id="sNone">카드가 없는 게임이에요</button>
   </div>
 </section>
 
 <section id="sell">
+  <p class="hint">게임을 팔았으면 여기 적어요. 메뉴판에서도 빠져요.</p>
   <div class="card">
-    <label for="xGame">게임</label><input id="xGame" list="owned" autocomplete="off" placeholder="게임 이름">
-    <label for="xPrice">판매가 (원)</label><input id="xPrice" inputmode="numeric">
-    <button class="btn" id="xGo">판매 처리</button>
+    <label for="xGame">판 게임</label><input id="xGame" list="owned" autocomplete="off" placeholder="게임 이름을 적거나 골라요">
+    <ul id="xPick" class="pick"></ul>
+    <label for="xPrice">판 가격 (원)</label><input id="xPrice" inputmode="numeric">
+    <button class="btn" id="xGo">팔았다고 적기</button>
   </div>
 </section>
 
-<section id="check"><div id="cBox"></div></section>
+<section id="check"><p class="hint">시트끼리 안 맞는 곳이에요. 비어 있으면 다 맞는 거예요.</p><div id="cBox"></div></section>
 </main>
-<div id="msg" role="status"></div>
+<div id="msg" role="status"><span id="msgText"></span><button id="undo" hidden>되돌리기</button></div>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleeveName = n => String(n || '').replace(/\s*\(확\.포\)$/, '').trim();
-let S = null;
+let S = null, COVERS = {};
+const COVER_BASE = 'https://banposuzuka.github.io/boardgame-menu/covers/';
+const key = n => String(n || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+const owner = name => S.games.find(g => g.name === name || sleeveName(g.name) === sleeveName(name));
+// 메뉴판이 모아 둔 표지를 같이 쓴다. 없으면 이름 첫 글자를 보여 준다.
+function cover(name, big) {
+  const g = owner(name), c = COVERS[key(g ? g.name : name)];
+  return c && c.file ? `<img class="cv${big ? ' big' : ''}" src="${COVER_BASE}${esc(c.file)}" alt="" loading="lazy">`
+    : `<span class="cv${big ? ' big' : ''}" aria-hidden="true">${esc(String(name).trim().slice(0, 1))}</span>`;
+}
+// 이름을 적는 동안 표지와 함께 고를 게임을 보여 준다
+function pick(input, list, after) {
+  const q = key(input.value);
+  const hit = S.games.filter(g => g.state === '보유' && q && key(g.name).includes(q) && key(sleeveName(g.name)) !== q).slice(0, 6);
+  list.innerHTML = hit.map(g => `<li data-name="${esc(sleeveName(g.name))}">${cover(g.name)}<span class="grow">${esc(sleeveName(g.name))}</span></li>`).join('');
+  list.onclick = e => { const li = e.target.closest('li'); if (!li) return; input.value = li.dataset.name; list.innerHTML = ''; after(); };
+}
 
 function call(fn, arg) {
   return new Promise((ok, no) => {
@@ -116,14 +149,16 @@ function call(fn, arg) {
     arg === undefined ? r[fn]() : r[fn](arg);
   });
 }
-function say(text, err) {
-  const m = $('msg'); m.textContent = text; m.className = err ? 'err' : ''; m.style.display = 'block';
-  clearTimeout(say.t); say.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 4000);
+// undo를 주면 '되돌리기' 버튼이 같이 뜨고 더 오래 남는다
+function say(text, err, undo) {
+  const m = $('msg'); $('msgText').textContent = text; m.className = err ? 'err' : ''; m.style.display = 'flex';
+  $('undo').hidden = !undo; $('undo').onclick = undo ? () => { m.style.display = 'none'; act($('undo'), 'undoPlay', undo); } : null;
+  clearTimeout(say.t); say.t = setTimeout(() => m.style.display = 'none', undo ? 20000 : err ? 8000 : 4000);
 }
 // 버튼을 잠그고 시트에 쓴 뒤 화면을 새로 읽는다
 async function act(btn, fn, arg, after) {
   btn.disabled = true;
-  try { const out = await call(fn, arg); say(out); await load(); if (after) after(); }
+  try { const out = await call(fn, arg); say(out.msg || out, false, out.undo); await load(); if (after) after(); }
   catch (e) { say(e.message, true); }
   finally { btn.disabled = false; }
 }
@@ -140,20 +175,23 @@ function drawPlay() {
   const q = $('pFind').value.replace(/\s/g, '').toLowerCase();
   const sold = new Set(S.games.filter(g => g.state === '판매').map(g => g.name));
   const rows = S.plays.filter(p => !sold.has(p.name) && p.name.replace(/\s/g, '').toLowerCase().includes(q));
-  $('pList').innerHTML = rows.map((p, i) => `<li><span class="grow">${esc(p.name)}<br><span class="small">${esc(p.plays || 0)}번${p.long ? ` · 5시간↑ ${esc(p.long)}번` : ''}${p.last ? ` · 최근 ${esc(p.last)}` : ''}</span></span>
-    <button class="btn sm" data-i="${S.plays.indexOf(p)}">+1</button>${p.tab === 'heavy' ? `<button class="btn sm sub" data-i="${S.plays.indexOf(p)}" data-long="1">5시간↑</button>` : ''}</li>`).join('')
+  $('pList').innerHTML = rows.map((p, i) => `<li>${cover(p.name)}<span class="grow">${esc(p.name)}<br><span class="small">${esc(p.plays || 0)}판${p.long ? ` · 5시간 넘게 ${esc(p.long)}판` : ''}${p.last ? ` · 마지막 ${esc(p.last)}` : ''}</span></span>
+    <button class="btn sm" data-i="${S.plays.indexOf(p)}">한 판 +1</button>${p.tab === 'heavy' ? `<button class="btn sm sub" data-i="${S.plays.indexOf(p)}" data-long="1">5시간 넘게 +1</button>` : ''}</li>`).join('')
     || '<li class="empty">찾는 게임이 없어요.</li>';
 }
 function drawSleeve() {
   const name = sleeveName($('sGame').value);
   const rows = S.sleeves.filter(s => s.name === name);
   const left = Object.fromEntries(S.stock.map(s => [s.size, s.left]));
-  $('sRows').innerHTML = !name ? '' : rows.map(s => s.need === '무'
-    ? `<li class="empty">카드 없는 게임으로 적혀 있어요.</li>`
-    : `<li><input type="checkbox" value="${s.row}" aria-label="${esc(s.size)} 고르기" ${s.type && s.type !== '무' ? '' : 'checked'}><span class="grow">${esc(s.part)} · ${esc(s.size || '사이즈 빈칸')} · ${esc(s.qty || '장수 빈칸')}장<br>
-      <span class="small">씌운 종류: ${esc(s.type || '모름')} · 쓸 슬리브: ${esc(s.stock || '-')} ${s.stock in left ? `(남는 수 ${esc(left[s.stock])})` : s.stock ? '<span class="bad">재고표에 없음</span>' : ''}</span></span></li>`).join('')
-    || '<li class="empty">슬리브 목록에 이 게임이 없어요. 아래에서 넣어 주세요.</li>';
+  const state = s => !s.type ? '<span class="tag">씌웠는지 안 적혀 있음</span>' : s.type === '무' ? '<span class="tag no">아직 안 씌움</span>' : `<span class="tag yes">${esc(s.type)} 슬리브 씌움</span>`;
+  const fit = s => !s.stock ? '' : s.stock in left ? `맞는 슬리브 ${esc(s.stock)} · 집에 ${esc(left[s.stock])}장 남음` : `<span class="bad">맞는 슬리브(${esc(s.stock)})가 집에 없어요</span>`;
+  $('sRows').innerHTML = !name ? '' : (owner(name) ? `<li class="head">${cover(name, true)}<span class="grow">${esc(name)}</span></li>` : '') + (rows.map(s => s.need === '무'
+    ? `<li class="empty">카드가 없는 게임이라 슬리브가 필요 없어요.</li>`
+    : `<li><input type="checkbox" value="${s.row}" aria-label="${esc(s.size)} 카드 고르기" ${s.type && s.type !== '무' ? '' : 'checked'}><span class="grow">${esc(s.part)} 카드 · ${esc(s.size || '크기 모름')} · ${s.qty ? esc(s.qty) + '장' : '장수 모름'} ${state(s)}<br>
+      <span class="small">${fit(s)}</span></span></li>`).join('')
+    || '<li class="empty">이 게임은 카드 크기가 아직 안 적혀 있어요. 아래에서 적어 주세요.</li>');
   $('sMark').hidden = !rows.some(s => s.need !== '무');
+  $('sAddBox').hidden = !name;
 }
 function drawCheck() {
   $('cBox').innerHTML = S.check.map(c => `<div class="card"><h2>${esc(c.title)} <span class="small">${c.items[0] === '없음' ? '' : c.items.length}</span></h2><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
@@ -178,10 +216,11 @@ $('pList').onclick = e => {
   const p = S.plays[b.dataset.i];
   act(b, 'addPlay', { name: p.name, tab: p.tab, long: !!b.dataset.long });
 };
-$('sGame').oninput = () => { $('sFound').innerHTML = ''; drawSleeve(); };
+$('sGame').oninput = () => { $('sFound').innerHTML = ''; pick($('sGame'), $('sPick'), drawSleeve); drawSleeve(); };
+$('xGame').oninput = () => pick($('xGame'), $('xPick'), () => {});
 $('sGo').onclick = e => {
   const rows = [...$('sRows').querySelectorAll('input:checked')].map(i => Number(i.value));
-  if (!rows.length) return say('씌운 줄을 골라 주세요.', true);
+  if (!rows.length) return say('씌운 카드에 체크해 주세요.', true);
   act(e.target, 'markSleeved', { rows, type: $('sType').value, deduct: $('sDeduct').checked });
 };
 $('sFind').onclick = async e => {
@@ -190,8 +229,8 @@ $('sFind').onclick = async e => {
   e.target.disabled = true; $('sFound').innerHTML = '<li class="empty">찾는 중…</li>';
   try {
     const found = await call('findSleeves', name);
-    $('sFound').innerHTML = found.map((g, i) => `<li><span class="grow">${esc(g.title)} <span class="small">${esc(g.year)}</span><br><span class="small">${g.cards.map(c => `${esc(c.size)} ${c.qty}장`).join(', ') || '등록된 카드 정보 없음'}</span></span>
-      ${g.cards.length ? `<button class="btn sm" data-i="${i}">넣기</button>` : ''}</li>`).join('') || '<li class="empty">보드라이프에 이 이름으로 나오는 게임이 없어요.</li>';
+    $('sFound').innerHTML = found.map((g, i) => `<li><span class="grow">${esc(g.title)} <span class="small">${esc(g.year)}</span><br><span class="small">${g.cards.map(c => `${esc(c.size)} ${c.qty}장`).join(', ') || '카드 정보가 안 올라와 있어요'}</span></span>
+      ${g.cards.length ? `<button class="btn sm" data-i="${i}">이걸로 넣기</button>` : ''}</li>`).join('') || '<li class="empty">이 이름으로는 못 찾았어요. 이름을 조금 바꿔 보거나 직접 적어 주세요.</li>';
     $('sFound').found = found;
   } catch (err) { $('sFound').innerHTML = ''; say(err.message, true); }
   finally { e.target.disabled = false; }
@@ -205,9 +244,10 @@ $('sAdd').onclick = e => act(e.target, 'addSleeves', { name: $('sGame').value, c
 $('sNone').onclick = e => act(e.target, 'addSleeves', { name: $('sGame').value, none: true });
 $('xGo').onclick = e => {
   const name = S.games.find(g => sleeveName(g.name) === sleeveName($('xGame').value));
-  if (!name) return say('보유 기록에 있는 게임 이름을 골라 주세요.', true);
+  if (!name) return say('가지고 있는 게임 이름을 골라 주세요.', true);
   act(e.target, 'sellGame', { name: name.name, price: $('xPrice').value.replace(/[^\d]/g, '') }, () => { $('xGame').value = $('xPrice').value = ''; });
 };
+fetch(COVER_BASE + 'manifest.json').then(r => r.json()).then(m => { COVERS = m; if (S) draw(); }).catch(() => {});
 load().catch(e => say(e.message, true));
 </script>
 </body></html>

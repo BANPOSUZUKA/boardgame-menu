@@ -72,12 +72,28 @@ function addPlay(d) {
   return locked_(() => {
     const t = tab_(PLAY_TABS[d.tab]);
     const row = findRow_(t, col_(t, '게임'), d.name);
-    if (!row) throw new Error('플레이 탭에서 찾을 수 없어요: ' + d.name);
+    if (!row) throw new Error('플레이 목록에서 찾을 수 없어요: ' + d.name);
     const cell = t.getRange(row, col_(t, d.long ? '플레이 수 (5시간↑)' : '플레이 수'));
-    const n = (Number(cell.getValue()) || 0) + 1;
+    const day = t.getRange(row, col_(t, '최근 플레이'));
+    const before = cell.getValue(), last = day.getValue();
+    const n = (Number(before) || 0) + 1;
     cell.setValue(n);
-    t.getRange(row, col_(t, '최근 플레이')).setValue(today_());
-    return d.name + (d.long ? ' 5시간↑ ' : ' ') + n + '번째 플레이로 적었어요.';
+    day.setValue(today_());
+    // 되돌릴 때 쓸 이전 값. 날짜는 그대로 못 넘겨서 숫자(ms)로 바꾼다.
+    const undo = { name: d.name, tab: d.tab, long: !!d.long, count: before, last: last instanceof Date ? last.getTime() : last, isDate: last instanceof Date };
+    return { msg: d.name + (d.long ? ' · 5시간 넘게 한 판 ' : ' · 한 판 ') + '적었어요 (' + n + '번째)', undo };
+  });
+}
+
+// 방금 누른 플레이 +1을 누르기 전 값으로 돌려놓는다
+function undoPlay(u) {
+  return locked_(() => {
+    const t = tab_(PLAY_TABS[u.tab]);
+    const row = findRow_(t, col_(t, '게임'), u.name);
+    if (!row) throw new Error('플레이 목록에서 찾을 수 없어요: ' + u.name);
+    t.getRange(row, col_(t, u.long ? '플레이 수 (5시간↑)' : '플레이 수')).setValue(u.count);
+    t.getRange(row, col_(t, '최근 플레이')).setValue(u.isDate ? new Date(u.last) : u.last);
+    return u.name + ' 기록을 누르기 전으로 되돌렸어요.';
   });
 }
 
@@ -94,7 +110,7 @@ function sellGame(d) {
         if (r) { t.getRange(r, col_(t, '판매가 (원)')).setValue(Number(d.price)); noted = true; }
       }
     }
-    return d.name + ' 판매로 바꿨어요.' + (d.price !== '' && d.price != null && !noted ? ' (플레이 탭에 없어서 판매가는 못 적었어요)' : '');
+    return d.name + ' 팔았다고 적었어요.' + (d.price !== '' && d.price != null && !noted ? ' (플레이 탭에 없어서 판매가는 못 적었어요)' : '');
   });
 }
 
@@ -144,13 +160,13 @@ function addSleeves(d) {
       t.getRange(r, 3, rows.length, 1).setNote(d.source);
       t.getRange(r, 4, rows.length, 1).setFontColor(GRAY).setFontStyle('italic').setFontWeight('normal');
     }
-    return name + ' 슬리브 ' + rows.length + '줄 넣었어요.';
+    return name + ' 카드 정보를 넣었어요.';
   });
 }
 
 // 고른 줄을 '씌움'으로 바꾸고 재고에서 뺀다. 재고가 모자라면 아무것도 바꾸지 않는다.
 function markSleeved(d) {
-  if (!d.type) throw new Error('씌운 종류를 골라 주세요.');
+  if (!d.type) throw new Error('어떤 슬리브인지 골라 주세요.');
   return locked_(() => {
     const list = tab_('슬리브 목록'), st = tab_('슬리브 재고');
     const need = {};
@@ -168,9 +184,9 @@ function markSleeved(d) {
       const typeCol = col_(st, d.type);
       for (const [size, qty] of Object.entries(need)) {
         const row = findRow_(st, 1, size);
-        if (!row) throw new Error('재고표에 ' + size + ' 사이즈가 없어요.');
+        if (!row) throw new Error('집에 ' + size + ' 슬리브가 없어요. "집 슬리브 수에서 빼기"를 끄고 다시 눌러 주세요.');
         const have = Number(st.getRange(row, typeCol).getValue()) || 0;
-        if (have < qty) throw new Error(size + ' ' + d.type + ' 재고가 모자라요 (있는 수 ' + have + ', 필요 ' + qty + ').');
+        if (have < qty) throw new Error('집에 있는 ' + size + ' ' + d.type + ' 슬리브가 모자라요 (있는 수 ' + have + '장, 필요한 수 ' + qty + '장).');
         plan.push({ row, typeCol, size, qty, have });
       }
     }
@@ -183,7 +199,7 @@ function markSleeved(d) {
       cell.setValue(today_()).setNote([cell.getNote(), line].filter(s => s).join('\n'));
     });
     d.rows.forEach(row => list.getRange(row, 6).setValue(d.type));
-    return game + ' ' + d.rows.length + '줄을 ' + d.type + '(으)로 적었어요.' + (d.deduct ? ' 재고에서도 뺐어요.' : '');
+    return game + ' · ' + d.type + ' 슬리브 씌웠다고 적었어요.' + (d.deduct ? ' 집 슬리브 수에서도 뺐어요.' : '');
   });
 }
 
