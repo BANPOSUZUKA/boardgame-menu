@@ -5,3 +5,4 @@ __pycache__/
 apps-script-backup/
 apps-script/.clasp.json
 .impeccable/
+apps-script-admin/.clasp.json

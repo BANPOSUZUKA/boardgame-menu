@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<style>
+:root{--ink:#24352d;--muted:#5f6d63;--line:#d9ded3;--bad:#b4483a;--ok:#2f6b4f;--bg:#f4f3ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:12px 12px 80px}
+h1{font-size:20px;margin:6px 0 10px}
+nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2;overflow-x:auto}
+nav button{flex:1;min-width:64px;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.card h2{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;padding:0;flex:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-block;margin-top:12px;padding:11px 16px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.sub{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.btn.sm{margin:0;padding:8px 12px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eceee8}
+li:last-child{border-bottom:0}
+li .grow{flex:1;min-width:0}
+.small{font-size:12px;color:var(--muted)}
+.bad{color:var(--bad);font-weight:700}
+#msg{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:auto;padding:12px 14px;border-radius:10px;background:var(--ink);color:#fff;display:none;z-index:3}
+#msg.err{background:var(--bad)}
+.empty{color:var(--muted);padding:8px 0}
+</style>
+</head>
+<body><main>
+<h1>보드게임 관리</h1>
+<nav role="tablist">
+  <button data-tab="add" aria-selected="true">게임 추가</button>
+  <button data-tab="play">플레이</button>
+  <button data-tab="sleeve">슬리브</button>
+  <button data-tab="sell">판매</button>
+  <button data-tab="check">점검</button>
+</nav>
+
+<section id="add" class="on">
+  <div class="card">
+    <label for="aName">게임 이름</label><input id="aName" autocomplete="off">
+    <div class="row">
+      <div><label for="aPrice">구매가 (원)</label><input id="aPrice" inputmode="numeric"></div>
+      <div><label for="aMemo">메모 (산 곳 등)</label><input id="aMemo" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="aTab">플레이 탭</label><select id="aTab"><option value="heavy">웨이트 2.5이상</option><option value="light">1시간 언더</option><option value="">넣지 않음</option></select></div>
+      <div><label for="aPlace">위치</label><input id="aPlace" list="places" autocomplete="off"><datalist id="places"></datalist></div>
+    </div>
+    <button class="btn" id="aGo">추가</button>
+  </div>
+</section>
+
+<section id="play">
+  <div class="card">
+    <input id="pFind" placeholder="게임 이름으로 찾기" autocomplete="off">
+    <ul id="pList"></ul>
+  </div>
+</section>
+
+<section id="sleeve">
+  <div class="card">
+    <label for="sGame">게임</label><input id="sGame" list="owned" autocomplete="off" placeholder="게임 이름"><datalist id="owned"></datalist>
+    <ul id="sRows"></ul>
+    <div id="sMark" hidden>
+      <div class="row">
+        <div><label for="sType">씌운 종류</label><select id="sType"></select></div>
+        <div><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="sDeduct" checked>재고에서 빼기</label></div>
+      </div>
+      <button class="btn" id="sGo">고른 줄 씌움 처리</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>슬리브 줄 넣기</h2>
+    <button class="btn sub" id="sFind" style="margin-top:0">보드라이프에서 찾기</button>
+    <ul id="sFound"></ul>
+    <div class="row">
+      <div><label for="sSize">사이즈 (예: 63 × 88)</label><input id="sSize" autocomplete="off"></div>
+      <div><label for="sQty">장수</label><input id="sQty" inputmode="numeric"></div>
+    </div>
+    <button class="btn sub" id="sAdd">직접 넣기</button>
+    <button class="btn sub" id="sNone">카드 없는 게임으로 넣기</button>
+  </div>
+</section>
+
+<section id="sell">
+  <div class="card">
+    <label for="xGame">게임</label><input id="xGame" list="owned" autocomplete="off" placeholder="게임 이름">
+    <label for="xPrice">판매가 (원)</label><input id="xPrice" inputmode="numeric">
+    <button class="btn" id="xGo">판매 처리</button>
+  </div>
+</section>
+
+<section id="check"><div id="cBox"></div></section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleeveName = n => String(n || '').replace(/\s*\(확\.포\)$/, '').trim();
+let S = null;
+
+function call(fn, arg) {
+  return new Promise((ok, no) => {
+    const r = google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(new Error(e.message || e)));
+    arg === undefined ? r[fn]() : r[fn](arg);
+  });
+}
+function say(text, err) {
+  const m = $('msg'); m.textContent = text; m.className = err ? 'err' : ''; m.style.display = 'block';
+  clearTimeout(say.t); say.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 4000);
+}
+// 버튼을 잠그고 시트에 쓴 뒤 화면을 새로 읽는다
+async function act(btn, fn, arg, after) {
+  btn.disabled = true;
+  try { const out = await call(fn, arg); say(out); await load(); if (after) after(); }
+  catch (e) { say(e.message, true); }
+  finally { btn.disabled = false; }
+}
+async function load() { S = await call('getState'); draw(); }
+
+function draw() {
+  const owned = S.games.filter(g => g.state === '보유');
+  $('owned').innerHTML = owned.map(g => `<option value="${esc(sleeveName(g.name))}">`).join('');
+  $('places').innerHTML = [...new Set(S.games.map(g => g.place).filter(Boolean))].map(p => `<option value="${esc(p)}">`).join('');
+  $('sType').innerHTML = S.types.map(t => `<option>${esc(t)}</option>`).join('');
+  drawPlay(); drawSleeve(); drawCheck();
+}
+function drawPlay() {
+  const q = $('pFind').value.replace(/\s/g, '').toLowerCase();
+  const sold = new Set(S.games.filter(g => g.state === '판매').map(g => g.name));
+  const rows = S.plays.filter(p => !sold.has(p.name) && p.name.replace(/\s/g, '').toLowerCase().includes(q));
+  $('pList').innerHTML = rows.map((p, i) => `<li><span class="grow">${esc(p.name)}<br><span class="small">${esc(p.plays || 0)}번${p.long ? ` · 5시간↑ ${esc(p.long)}번` : ''}${p.last ? ` · 최근 ${esc(p.last)}` : ''}</span></span>
+    <button class="btn sm" data-i="${S.plays.indexOf(p)}">+1</button>${p.tab === 'heavy' ? `<button class="btn sm sub" data-i="${S.plays.indexOf(p)}" data-long="1">5시간↑</button>` : ''}</li>`).join('')
+    || '<li class="empty">찾는 게임이 없어요.</li>';
+}
+function drawSleeve() {
+  const name = sleeveName($('sGame').value);
+  const rows = S.sleeves.filter(s => s.name === name);
+  const left = Object.fromEntries(S.stock.map(s => [s.size, s.left]));
+  $('sRows').innerHTML = !name ? '' : rows.map(s => s.need === '무'
+    ? `<li class="empty">카드 없는 게임으로 적혀 있어요.</li>`
+    : `<li><input type="checkbox" value="${s.row}" aria-label="${esc(s.size)} 고르기" ${s.type && s.type !== '무' ? '' : 'checked'}><span class="grow">${esc(s.part)} · ${esc(s.size || '사이즈 빈칸')} · ${esc(s.qty || '장수 빈칸')}장<br>
+      <span class="small">씌운 종류: ${esc(s.type || '모름')} · 쓸 슬리브: ${esc(s.stock || '-')} ${s.stock in left ? `(남는 수 ${esc(left[s.stock])})` : s.stock ? '<span class="bad">재고표에 없음</span>' : ''}</span></span></li>`).join('')
+    || '<li class="empty">슬리브 목록에 이 게임이 없어요. 아래에서 넣어 주세요.</li>';
+  $('sMark').hidden = !rows.some(s => s.need !== '무');
+}
+function drawCheck() {
+  $('cBox').innerHTML = S.check.map(c => `<div class="card"><h2>${esc(c.title)} <span class="small">${c.items[0] === '없음' ? '' : c.items.length}</span></h2><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+}
+
+document.querySelector('nav').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+};
+$('aGo').onclick = e => {
+  const name = $('aName').value.trim();
+  act(e.target, 'addGame', { name, price: $('aPrice').value.replace(/[^\d]/g, ''), memo: $('aMemo').value.trim(), tab: $('aTab').value, place: $('aPlace').value.trim() }, () => {
+    ['aName', 'aPrice', 'aMemo'].forEach(id => $(id).value = '');
+    $('sGame').value = sleeveName(name); drawSleeve();   // 바로 슬리브를 찾을 수 있게 이름을 넘겨 둔다
+    document.querySelector('nav [data-tab=sleeve]').click();
+  });
+};
+$('pFind').oninput = drawPlay;
+$('pList').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = S.plays[b.dataset.i];
+  act(b, 'addPlay', { name: p.name, tab: p.tab, long: !!b.dataset.long });
+};
+$('sGame').oninput = () => { $('sFound').innerHTML = ''; drawSleeve(); };
+$('sGo').onclick = e => {
+  const rows = [...$('sRows').querySelectorAll('input:checked')].map(i => Number(i.value));
+  if (!rows.length) return say('씌운 줄을 골라 주세요.', true);
+  act(e.target, 'markSleeved', { rows, type: $('sType').value, deduct: $('sDeduct').checked });
+};
+$('sFind').onclick = async e => {
+  const name = sleeveName($('sGame').value);
+  if (!name) return say('게임 이름부터 적어 주세요.', true);
+  e.target.disabled = true; $('sFound').innerHTML = '<li class="empty">찾는 중…</li>';
+  try {
+    const found = await call('findSleeves', name);
+    $('sFound').innerHTML = found.map((g, i) => `<li><span class="grow">${esc(g.title)} <span class="small">${esc(g.year)}</span><br><span class="small">${g.cards.map(c => `${esc(c.size)} ${c.qty}장`).join(', ') || '등록된 카드 정보 없음'}</span></span>
+      ${g.cards.length ? `<button class="btn sm" data-i="${i}">넣기</button>` : ''}</li>`).join('') || '<li class="empty">보드라이프에 이 이름으로 나오는 게임이 없어요.</li>';
+    $('sFound').found = found;
+  } catch (err) { $('sFound').innerHTML = ''; say(err.message, true); }
+  finally { e.target.disabled = false; }
+};
+$('sFound').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = $('sFound').found[b.dataset.i];
+  act(b, 'addSleeves', { name: $('sGame').value, cards: g.cards, source: `보드라이프 카드 규격 기준 (${g.title}${g.year ? ' ' + g.year : ''})` }, () => $('sFound').innerHTML = '');
+};
+$('sAdd').onclick = e => act(e.target, 'addSleeves', { name: $('sGame').value, cards: [{ size: $('sSize').value, qty: $('sQty').value.replace(/[^\d]/g, '') }] }, () => { $('sSize').value = $('sQty').value = ''; });
+$('sNone').onclick = e => act(e.target, 'addSleeves', { name: $('sGame').value, none: true });
+$('xGo').onclick = e => {
+  const name = S.games.find(g => sleeveName(g.name) === sleeveName($('xGame').value));
+  if (!name) return say('보유 기록에 있는 게임 이름을 골라 주세요.', true);
+  act(e.target, 'sellGame', { name: name.name, price: $('xPrice').value.replace(/[^\d]/g, '') }, () => { $('xGame').value = $('xPrice').value = ''; });
+};
+load().catch(e => say(e.message, true));
+</script>
+</body></html>

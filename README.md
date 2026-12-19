@@ -28,3 +28,9 @@
 - 데이터 창구: `cd apps-script; clasp push -f; clasp update-deployment AKfycbzgjfbQGRrwI9lLVhgDxM8bgfXbm4YePkPsE0A2JoMU3E9dbE2-tCOUIMs6zPQgxS9P`
 - 화면·수집기: git push 하면 Pages에 몇 분 안에 반영돼요.
 - 수집기 점검: `python scripts/test_collect.py`
+
+## 관리 화면 (apps-script-admin)
+- 게임 추가, 플레이 +1, 슬리브 씌움 처리(재고 차감), 판매 처리, 점검을 한 화면에서 해요. 저장은 '우리집 보드게임' 시트 그대로예요.
+- 시트에 묶인 Apps Script 웹앱이고, 배포한 본인 구글 계정으로만 열려요(`access: MYSELF`). 시트 ID나 비밀값이 코드에 없어요.
+- 슬리브는 보드라이프에서 이름으로 찾아 판본을 골라 넣어요. 이렇게 넣은 줄은 장수가 회색 기울임이고 사이즈 칸 메모에 출처가 남아요.
+- 올리기: `cd apps-script-admin; clasp push -f; clasp deploy` (처음 한 번은 `clasp login`, `clasp create --type sheets --parentId <시트 ID> --title "보드게임 관리"`)
