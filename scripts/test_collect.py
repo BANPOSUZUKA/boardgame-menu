@@ -22,3 +22,20 @@ i = c.bgg_info(1)
 assert (i['rec'], i['best'], i['weight'], i['votes'], i['image']) == ('2~3', '2', 2.46, 10, 'https://x/img.jpg'), i
 assert c.bgg_search('공룡섬 (확.포)') == '77' and calls[-1][1]['query'] == '공룡섬' and calls[-1][1]['exact'] == 1
 print('ok bgg')
+
+# 표지 여백 자르기 점검
+from PIL import Image, ImageDraw
+def shot(bg, box, size=(300, 400)):
+    im = Image.new('RGB', size, bg)
+    ImageDraw.Draw(im).rectangle(box, fill=(200, 30, 30))
+    return im
+assert c.trim(shot((255, 255, 255), (100, 100, 200, 250))).size[0] < 130      # 흰 배경
+assert c.trim(shot((20, 40, 60), (80, 120, 220, 280))).size[0] < 170          # 어두운 배경, 작은 상자
+assert c.trim(shot((20, 40, 60), (20, 20, 280, 380))).size == (300, 400)      # 바탕까지 그림인 표지는 그대로
+grad = Image.linear_gradient('L').resize((300, 400)).convert('RGB')
+ImageDraw.Draw(grad).rectangle((90, 130, 210, 270), fill=(200, 30, 30))
+assert c.trim(grad).size[0] < 150                                             # 색이 서서히 변하는 배경
+sparse = Image.new('RGB', (300, 400), (10, 10, 10))
+for y in (100, 200, 300): ImageDraw.Draw(sparse).rectangle((60, y, 240, y + 15), fill=(230, 200, 60))
+assert c.trim(sparse).size == (300, 400)                                      # 검은 바탕에 글씨만 있는 표지는 그대로
+print('ok trim')

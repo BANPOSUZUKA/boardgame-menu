@@ -11,7 +11,7 @@
 import hashlib, io, json, os, re, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COVERS = os.path.join(ROOT, 'covers')
@@ -22,6 +22,8 @@ BGG_TOKEN = os.environ.get('BGG_TOKEN', '')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36'
 KST = timezone(timedelta(hours=9))
 MAX_BYTES = 20 * 1024 * 1024
+EDGE_TOL = 26  # 가장자리가 배경으로 보이는 색 차이
+BOX_DIFF = 40  # 상자로 보는 색 차이
 
 
 def http(url, headers=None, data=None, timeout=40):
@@ -108,6 +110,40 @@ def level_from_weight(w):
     return 7
 
 
+def trim(img):
+    """판매처 사진의 넓은 배경(흰색·회색·색이 서서히 변하는 스튜디오 배경)을 잘라 상자가 크게 보이게 한다.
+    가장자리까지 그림이 찬 표지는 배경이 없는 것으로 보고 그대로 둔다."""
+    w, h = img.size
+    k = max(2, min(w, h) // 60)
+    corner = lambda x, y: img.crop((x, y, x + k, y + k)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    four = Image.new('RGB', (2, 2))
+    four.putdata([corner(0, 0), corner(w - k, 0), corner(0, h - k), corner(w - k, h - k)])
+    bg = four.resize((w, h), Image.BILINEAR, box=(0.5, 0.5, 1.5, 1.5))  # 네 귀퉁이 색을 이은 배경
+    r, g, b = ImageChops.difference(img, bg).split()
+    diff = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    edges = [diff.crop(c) for c in ((0, 0, w, k), (0, h - k, w, h), (0, 0, k, h), (w - k, 0, w, h))]
+    hist = [sum(v) for v in zip(*(e.histogram() for e in edges))]
+    if sum(hist[:EDGE_TOL]) < sum(hist) * 0.97:
+        return img
+    # 그림자와 잡티를 빼려고, 배경과 뚜렷이 다른 점이 3% 넘게 모인 줄과 칸만 상자로 본다.
+    mask = diff.point(lambda v: 255 if v > BOX_DIFF else 0)
+    cols = [i for i, v in enumerate(mask.resize((w, 1), Image.BOX).getdata()) if v > 7]
+    rows = [i for i, v in enumerate(mask.resize((1, h), Image.BOX).getdata()) if v > 7]
+    if not cols or not rows:
+        return img
+    box = (cols[0], rows[0], cols[-1] + 1, rows[-1] + 1)
+    area = (box[2] - box[0]) * (box[3] - box[1])
+    # 흰 배경은 조금만 넓어도 자르고, 색 배경은 상자가 확실히 작을 때만 자른다(바탕까지 그림인 표지 보호).
+    light = min(min(c) for c in four.getdata()) > 215
+    if area > w * h * (0.85 if light else 0.6) or area < w * h * 0.05:
+        return img
+    # 색 배경에서 안쪽이 듬성듬성하면 상자가 아니라 바탕 위의 글씨·그림이다(예: 베가스 로얄).
+    if not light and ImageStat.Stat(mask.crop(box)).mean[0] < 255 * 0.5:
+        return img
+    pad = int(max(box[2] - box[0], box[3] - box[1]) * 0.03)
+    return img.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(w, box[2] + pad), min(h, box[3] + pad)))
+
+
 def save_cover(key, url):
     raw = http(url)
     img = Image.open(io.BytesIO(raw))
@@ -120,11 +156,7 @@ def save_cover(key, url):
         bg.paste(img, mask=img.split()[3])
         img = bg
     img = img.convert('RGB')
-    # 판매처 사진의 넓은 흰 여백을 잘라 상자가 크게 보이게 한다.
-    box = ImageChops.difference(img, Image.new('RGB', img.size, (255, 255, 255))).convert('L').point(lambda v: 255 if v > 18 else 0).getbbox()
-    if box and (box[2] - box[0]) * (box[3] - box[1]) < img.width * img.height * 0.8:
-        pad = int(max(img.size) * 0.02)
-        img = img.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(img.width, box[2] + pad), min(img.height, box[3] + pad)))
+    img = trim(img)
     img.thumbnail((480, 480), Image.LANCZOS)
     name = hashlib.sha1(key.encode()).hexdigest()[:12] + '.webp'
     img.save(os.path.join(COVERS, name), 'WEBP', quality=80, method=6)
